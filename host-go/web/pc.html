@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" href="/web/icon.svg" type="image/svg+xml" />
+  <title>MyConnect — PC Host Dashboard</title>
+  <link rel="stylesheet" href="/web/style.css?v=20261225u" />
+  <style>
+    .kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.055); flex-wrap: wrap; }
+    .kv:last-child { border-bottom: 0; }
+    .log-box { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; max-height: 270px; overflow-y: auto; background: rgba(4,6,11,.85); border: 1px solid var(--border); border-radius: 13px; padding: 11px; }
+    .log-item { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.04); line-height: 1.4; }
+    .dev-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 13px; border: 1px solid var(--border); border-radius: 13px; margin-bottom: 8px; background: rgba(4,7,14,.62); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <section id="authView" class="center-view">
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="auth-badge"><span class="pulse-dot"></span>Host Console · Local Only</div>
+        <div class="brand">
+          <img src="/web/icon.svg" alt="MyConnect" />
+          <div>
+            <h1>MyConnect PC</h1>
+            <div class="muted">Zero-Copy Go Host · Hardware H.264</div>
+          </div>
+        </div>
+        <div class="seg-tabs">
+          <button id="tabLogin" class="btn sm">Sign In</button>
+          <button id="tabRegister" class="btn secondary sm">Create Account</button>
+        </div>
+        <input id="nameInput" class="input hidden" type="text" placeholder="Your name (optional)" style="margin-bottom:6px" />
+        <label class="field-label" for="emailInput">Host account email</label>
+        <input id="emailInput" class="input" type="email" placeholder="Use same email on your phone" />
+        <label class="field-label" for="passInput">Password</label>
+        <input id="passInput" class="input" type="password" placeholder="Min 10 chars (letters + number/symbol)" />
+        <input id="totpInput" class="input hidden" type="text" inputmode="numeric" placeholder="6-digit 2FA code (or recovery code)" style="margin-top:8px" />
+        <button id="btnAuth" class="btn full">Sign In &amp; Host This PC</button>
+        <div id="authErr" class="error-msg"></div>
+        <div class="google-preview">
+          <div class="muted" style="font-size:12px">Your phone automatically detects this PC when logged in with the <strong>same account</strong> at <code>/app</code>.</div>
+        </div>
+      </div>
+      <div class="feature-strip">
+        <span class="feature-chip">⚡ ddagrab + QSV</span>
+        <span class="feature-chip">🛡️ Winlogon Service</span>
+        <span class="feature-chip">🔒 Local-Only Admin</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="dashView" class="hub-bg hidden">
+    <div class="pc-wrap">
+      <header class="hub-header">
+        <div class="brand" style="margin:0">
+          <img src="/web/icon.svg" alt="MyConnect" style="width:40px;height:40px;border-radius:12px" />
+          <div>
+            <h1 style="font-size:20px;letter-spacing:-.3px">MyConnect PC Dashboard</h1>
+            <div class="muted" id="ownerBadge" style="font-size:12px">Signed in</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="pill blue" id="engineBadge">ddagrab + h264_qsv</span>
+          <button id="btnLogout" class="btn secondary sm">Sign Out</button>
+        </div>
+      </header>
+
+      <div class="device-card">
+        <div class="device-top">
+          <div class="device-id-row">
+            <div class="pc-avatar">🖥️</div>
+            <div>
+              <div class="device-name"><span class="dot" id="hostDot"></span><span id="hostName">Windows PC</span></div>
+              <div class="muted" id="hostMeta">Loading...</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btnHostToggle" class="btn ok sm">Hosting: ONLINE</button>
+            <button id="btnCtrlToggle" class="btn secondary sm">Control: ON</button>
+            <button id="btnPrivacy" class="btn secondary sm">Privacy: OFF</button>
+            <button id="btnMonOff" class="btn secondary sm">Screen Off</button>
+            <button id="btnKickAll" class="btn danger sm">Disconnect Viewers</button>
+          </div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-tile"><div class="k">Active Viewers</div><div class="v" id="stViewers">0</div></div>
+          <div class="stat-tile"><div class="k">RAM Used</div><div class="v" id="stRam">-</div></div>
+          <div class="stat-tile"><div class="k">Disk Free</div><div class="v" id="stDisk">-</div></div>
+          <div class="stat-tile"><div class="k">Battery</div><div class="v" id="stBat">-</div></div>
+        </div>
+
+        <div class="info-table">
+          <div class="kv"><span class="muted">Public Mobile Link (Anywhere)</span><span style="color:#93c5fd;font-family:monospace">https://your-host.ts.net/app</span></div>
+          <div class="kv"><span class="muted">Tailscale IP</span><span id="stTs" style="font-family:monospace">-</span></div>
+          <div class="kv"><span class="muted">Local Wi-Fi IP</span><span id="stLan" style="font-family:monospace">-</span></div>
+          <div class="kv"><span class="muted">Active Display</span><span style="display:flex;align-items:center;gap:8px"><span id="stScreen">-</span><select id="monSel" class="input" style="margin:0;padding:5px 9px;font-size:12px;width:auto;border-radius:9px"></select></span></div>
+          <div class="kv"><span class="muted">Keyframe Health (PLI/FIR)</span><span id="stKF" style="font-family:monospace">IDRs: 0 · PLI: 0 · Recoveries: 0</span></div>
+          <div class="kv"><span class="muted">Live Audio / TURN / Google OAuth</span><span id="stCaps" style="font-family:monospace">-</span></div>
+        </div>
+
+        <div class="power-strip">
+          <span class="lbl">PC Power</span>
+          <div class="power-btns">
+            <button id="btnRestart" class="btn danger sm">↻ Restart PC</button>
+            <button id="btnLock" class="btn danger sm">🔒 Lock PC</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>📱 Devices on Your Account</h3>
+            <button id="btnLogoutOthers" class="btn danger sm" style="padding:5px 10px;font-size:11px">Sign Out Others</button>
+          </div>
+          <div id="devList" class="muted">No devices signed in yet.</div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>🧾 Live Host Log</h3>
+            <span class="card-sub">Auto-refresh 2s</span>
+          </div>
+          <div id="logBox" class="log-box"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-head">
+          <h3>🔐 Security Center (2FA &amp; Password)</h3>
+          <span class="pill" id="totpBadge">2FA: OFF</span>
+        </div>
+        <div class="panel-grid">
+          <div>
+            <div class="muted" style="margin-bottom:8px;font-size:12.5px">Protect your PC with a 6-digit Authenticator app (Google / Microsoft Authenticator).</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button id="btn2faSetup" class="btn sm">Enable 2FA</button>
+              <button id="btn2faDisable" class="btn danger sm hidden">Disable 2FA</button>
+            </div>
+            <div id="totpSetupBox" class="hidden" style="margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:12px;background:rgba(4,7,14,.65)">
+              <div class="muted" style="font-size:11.5px;margin-bottom:6px">Add this setup key to Google Authenticator:</div>
+              <code id="totpSecret" style="display:block;word-break:break-all;padding:8px;font-size:13px;margin-bottom:8px"></code>
+              <input id="totpVerifyCode" class="input" type="text" inputmode="numeric" placeholder="Enter 6-digit code to activate" />
+              <button id="btn2faConfirm" class="btn ok sm" style="margin-top:8px">Confirm &amp; Activate 2FA</button>
+            </div>
+            <div id="recoveryBox" class="hidden" style="margin-top:10px;padding:12px;border:1px solid rgba(245,158,11,.45);border-radius:12px;background:rgba(245,158,11,.08)">
+              <strong style="color:#fde68a;font-size:12px">Save these 8 one-time recovery codes now:</strong>
+              <pre id="recoveryCodes" style="margin:8px 0 0;font-size:12px;color:#fff;font-family:monospace"></pre>
+            </div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:8px;font-size:12.5px">Change password (signs out all other devices automatically).</div>
+            <input id="curPw" class="input" type="password" placeholder="Current password" style="margin-bottom:7px" />
+            <input id="newPw" class="input" type="password" placeholder="New password (min 10 chars, letters + number)" style="margin-bottom:8px" />
+            <button id="btnChgPw" class="btn secondary sm">Update Password</button>
+            <div id="secMsg" class="muted" style="margin-top:8px;font-size:12px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let mode = "login", hostOnline = true, timer = null;
+
+    function setMode(m) {
+      mode = m;
+      $("tabLogin").className = m === "login" ? "btn sm" : "btn secondary sm";
+      $("tabRegister").className = m === "register" ? "btn sm" : "btn secondary sm";
+      $("nameInput").classList.toggle("hidden", m !== "register");
+      $("btnAuth").textContent = m === "login" ? "Sign In & Host This PC" : "Create Account & Host This PC";
+      $("authErr").textContent = "";
+    }
+    $("tabLogin").onclick = () => setMode("login");
+    $("tabRegister").onclick = () => setMode("register");
+
+    async function api(path, opts = {}) {
+      const r = await fetch(path, { credentials: "same-origin", ...opts });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || "Request failed");
+      return d;
+    }
+
+    $("btnAuth").onclick = async () => {
+      $("authErr").textContent = "";
+      try {
+        const r = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: $("emailInput").value.trim(),
+            password: $("passInput").value,
+            totp_code: $("totpInput").value.trim(),
+            display_name: $("nameInput").value.trim(),
+            role: "pc",
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          if (d.requires_2fa) {
+            $("totpInput").classList.remove("hidden");
+            $("totpInput").focus();
+          }
+          throw new Error(d.detail || "Request failed");
+        }
+        $("passInput").value = "";
+        $("totpInput").value = "";
+        $("totpInput").classList.add("hidden");
+        await boot();
+      } catch (e) { $("authErr").textContent = e.message; }
+    };
+    $("btnLogoutOthers").onclick = async () => {
+      if (!confirm("Sign out all other devices except this PC dashboard?")) return;
+      const r = await api("/api/auth/logout-all", { method: "POST" }).catch(() => null);
+      if (r && r.ok) { $("secMsg").textContent = `Signed out ${r.revoked} other device(s).`; refresh(); }
+    };
+    $("btn2faSetup").onclick = async () => {
+      const r = await api("/api/auth/2fa/setup", { method: "POST" }).catch((e) => { $("secMsg").textContent = e.message; return null; });
+      if (r && r.ok) {
+        $("totpSecret").textContent = r.secret;
+        $("totpSetupBox").classList.remove("hidden");
+      }
+    };
+    $("btn2faConfirm").onclick = async () => {
+      try {
+        const r = await api("/api/auth/2fa/enable", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: $("totpVerifyCode").value.trim() }),
+        });
+        if (r && r.ok) {
+          $("totpSetupBox").classList.add("hidden");
+          $("recoveryCodes").textContent = (r.recovery_codes || []).join("\n");
+          $("recoveryBox").classList.remove("hidden");
+          $("secMsg").textContent = "2FA enabled! Save your recovery codes.";
+          refresh();
+        }
+      } catch (e) { $("secMsg").textContent = e.message; }
+    };
+    $("btn2faDisable").onclick = async () => {
+      const pw = prompt("Enter your account password to disable 2FA:");
+      if (!pw) return;
+      const code = prompt("Enter your 6-digit authenticator code (or a recovery code):");
+      if (!code) return;
+      try {
+        await api("/api/auth/2fa/disable", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: pw, code }),
+        });
+        $("secMsg").textContent = "2FA disabled.";
+        $("recoveryBox").classList.add("hidden");
+        refresh();
+      } catch (e) { $("secMsg").textContent = e.message; }
+    };
+    $("btnChgPw").onclick = async () => {
+      try {
+        const r = await api("/api/auth/password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ current_password: $("curPw").value, new_password: $("newPw").value }),
+        });
+        $("curPw").value = ""; $("newPw").value = "";
+        $("secMsg").textContent = `Password updated! Signed out ${r.revoked} other device(s).`;
+        refresh();
+      } catch (e) { $("secMsg").textContent = e.message; }
+    };
+    $("passInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btnAuth").click(); });
+    $("btnLogout").onclick = async () => {
+      clearInterval(timer);
+      await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+      $("dashView").classList.add("hidden"); $("authView").classList.remove("hidden");
+    };
+    $("btnHostToggle").onclick = async () => {
+      await api("/api/pc/host-toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ online: !hostOnline }) });
+      refresh();
+    };
+    $("btnCtrlToggle").onclick = async () => { await api("/api/web/system/toggle_control", { method: "POST" }); refresh(); };
+    $("btnPrivacy").onclick = async () => { await api("/api/web/system/toggle_privacy", { method: "POST" }); refresh(); };
+    $("btnKickAll").onclick = async () => { await api("/api/pc/disconnect-all", { method: "POST" }); refresh(); };
+    $("btnLock").onclick = async () => { if (confirm("Lock this Windows PC?")) await api("/api/web/system/lock", { method: "POST" }); };
+    $("btnMonOff").onclick = async () => { await api("/api/web/system/monitor_off", { method: "POST" }); };
+    $("btnRestart").onclick = async () => {
+      if (!confirm("Restart this Windows PC now? (Ensure MyConnectService is installed if you want automatic login-screen reconnect.)")) return;
+      await api("/api/web/system/restart", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) });
+    };
+    $("monSel").onchange = async (e) => {
+      await api("/api/web/monitor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ monitor_idx: Number(e.target.value) }) }).catch(() => {});
+      refresh();
+    };
+
+    window.revokeDev = async (id) => {
+      await api(`/api/pc/revoke/${encodeURIComponent(id)}`, { method: "POST" }).catch(() => {});
+      refresh();
+    };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    async function refresh() {
+      try {
+        const d = await api("/api/pc/overview");
+        hostOnline = !!d.host_online;
+        $("ownerBadge").textContent = `Account: ${d.email}`;
+        $("hostName").textContent = d.device_name;
+        $("hostMeta").textContent = `${d.owns_this_pc ? "Owner host active" : "Read-only session"} · Go Zero-Copy Hardware Engine`;
+        $("engineBadge").textContent = `${d.capture} + ${d.encoder}`;
+        $("hostDot").style.background = hostOnline ? "#22c55e" : "#64748b";
+        $("hostDot").style.boxShadow = hostOnline ? "0 0 12px #22c55e" : "none";
+        $("btnHostToggle").textContent = hostOnline ? "Hosting: ONLINE" : "Hosting: OFFLINE";
+        $("btnHostToggle").className = hostOnline ? "btn ok sm" : "btn secondary sm";
+        $("btnCtrlToggle").textContent = d.remote_control_enabled ? "Control: ON" : "Control: PAUSED";
+        $("btnPrivacy").textContent = d.privacy_mode ? "🛡️ Privacy: ON" : "Privacy: OFF";
+        $("btnPrivacy").className = d.privacy_mode ? "btn sm" : "btn secondary sm";
+        $("totpBadge").textContent = d.totp_enabled ? "2FA: ON" : "2FA: OFF";
+        $("totpBadge").className = d.totp_enabled ? "pill ok" : "pill";
+        $("btn2faSetup").classList.toggle("hidden", !!d.totp_enabled);
+        $("btn2faDisable").classList.toggle("hidden", !d.totp_enabled);
+        $("stViewers").textContent = String(d.active_viewers);
+        $("stRam").textContent = `${d.ram_used_pct}%`;
+        $("stDisk").textContent = `${d.disk_free_gb} GB`;
+        $("stBat").textContent = d.battery_pct != null ? `${d.battery_pct}%${d.battery_charging ? " ⚡" : ""}` : "AC";
+        $("stTs").textContent = (d.tailscale_ips || []).join(", ") || "—";
+        $("stLan").textContent = (d.lan_ips || []).join(", ") || "—";
+        $("stScreen").textContent = `${d.screen_width}×${d.screen_height}`;
+        const ms = $("monSel");
+        if (ms && Array.isArray(d.monitors)) {
+          const sig = d.monitors.map(m => `${m.index}:${m.width}x${m.height}`).join(",");
+          if (ms.dataset.sig !== sig) {
+            ms.dataset.sig = sig;
+            ms.innerHTML = d.monitors.map(m => `<option value="${m.index}">${esc(m.name)} (${m.width}×${m.height})</option>`).join("");
+          }
+          ms.value = String(d.monitor_idx ?? 0);
+        }
+        $("stKF").textContent = `IDRs: ${d.sent_idrs ?? 0} · PLI: ${d.pli_count ?? 0} · Recoveries: ${d.recovery_restarts ?? 0}`;
+        $("stCaps").textContent = `Audio: ${d.audio_available ? "ON" : "OFF"} · TURN: ${d.turn_configured ? "READY" : "STUN only"} · OAuth: ${d.google_oauth_configured ? "ON" : "Email mode"}`;
+
+        $("devList").innerHTML = (d.devices || []).map(dev => `
+          <div class="dev-item">
+            <div>
+              <strong>${esc(dev.device)}</strong> <span class="pill ${dev.online ? "ok" : ""}">${esc(dev.role)}</span>
+              <div class="muted" style="font-size:11px;margin-top:2px">${esc(dev.ip)} · ${dev.online ? "Online" : "Idle"}</div>
+            </div>
+            ${dev.role !== "pc" ? `<button class="btn danger sm" onclick="revokeDev('${esc(dev.id)}')">Revoke</button>` : `<span class="pill blue">Host</span>`}
+          </div>
+        `).join("") || '<div class="muted">No devices yet.</div>';
+
+        $("logBox").innerHTML = (d.logs || []).slice(0, 45).map(l => {
+          const t = new Date(l.ts * 1000).toLocaleTimeString();
+          return `<div class="log-item">[${t}] <strong>${esc(l.kind.toUpperCase())}</strong> ${esc(l.message)}</div>`;
+        }).join("");
+      } catch (e) {
+        if (e.message.includes("sign in")) {
+          clearInterval(timer);
+          $("dashView").classList.add("hidden"); $("authView").classList.remove("hidden");
+        }
+      }
+    }
+
+    async function boot() {
+      const me = await api("/api/auth/me");
+      if (me.authenticated) {
+        $("authView").classList.add("hidden"); $("dashView").classList.remove("hidden");
+        await refresh(); clearInterval(timer); timer = setInterval(refresh, 2000);
+      } else {
+        $("dashView").classList.add("hidden"); $("authView").classList.remove("hidden");
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+-keep class com.myconnect.remote.MainActivity$NativeBridge { *; }
+-keepattributes JavascriptInterface

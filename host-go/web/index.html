@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <link rel="manifest" href="/web/manifest.json?v=20261228v4" />
+  <link rel="icon" href="/web/icon.svg" type="image/svg+xml" />
+  <title>MyConnect — Web Edition</title>
+  <link rel="stylesheet" href="/web/style.css?v=20261228v4" />
+</head>
+<body>
+
+  <!-- VIEW 1: ACCOUNT LOGIN / SIGN UP (Mobile Dashboard) -->
+  <section id="loginView" class="center-view">
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="auth-badge"><span class="pulse-dot"></span>Zero-Copy Go Host · Ready</div>
+        <div class="brand">
+          <img src="/web/icon.svg" alt="MyConnect" />
+          <div>
+            <h1>MyConnect</h1>
+            <div class="muted">Your PC, anywhere — fast &amp; encrypted</div>
+          </div>
+        </div>
+        <div class="seg-tabs">
+          <button id="mTabLogin" class="btn sm">Sign In</button>
+          <button id="mTabReg" class="btn secondary sm">Create Account</button>
+        </div>
+        <label class="field-label" for="emailInput">Email address</label>
+        <input id="nameInput" class="input hidden" type="text" placeholder="Your name (optional)" style="margin-bottom:6px" />
+        <input id="emailInput" class="input" type="email" placeholder="Same email used on your PC" autocomplete="email" />
+        <label class="field-label" for="passInput">Password</label>
+        <input id="passInput" class="input" type="password" placeholder="Min 10 chars (letters + number/symbol)" autocomplete="current-password" />
+        <input id="totpInput" class="input hidden" type="text" inputmode="numeric" placeholder="6-digit 2FA code (or recovery code)" autocomplete="one-time-code" style="margin-top:8px" />
+        <button id="btnLogin" class="btn full">Sign In &amp; Detect My PC</button>
+        <div id="loginErr" class="error-msg"></div>
+
+        <div class="google-preview">
+          <div id="googleBtnWrap" style="margin-bottom:8px"></div>
+          <div class="muted" style="font-size:11.5px">
+            Use the <strong>same account</strong> as your PC Dashboard (<code>/pc</code>) to auto-detect your computer.
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-strip">
+        <span class="feature-chip">⚡ 60fps H.264</span>
+        <span class="feature-chip">🔊 Live Audio</span>
+        <span class="feature-chip">🔓 Lock Unlock</span>
+        <span class="feature-chip">📋 Clipboard</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: O+ CONNECT DEVICE HUB -->
+  <section id="hubView" class="hub-bg hidden">
+    <div class="hub">
+      <header class="hub-header">
+        <div class="brand" style="margin:0">
+          <img src="/web/icon.svg" alt="MyConnect" style="width:38px;height:38px;border-radius:11px" />
+          <div>
+            <h1 style="font-size:18px;letter-spacing:-.3px">MyConnect Hub</h1>
+            <div class="muted" id="hubSub" style="font-size:12px">Signed in · WebRTC Ready</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btnInstallApp" class="btn sm hidden">⬇ Install App</button>
+          <button id="btnLogout" class="btn secondary sm">Sign Out</button>
+        </div>
+      </header>
+
+      <div id="desktopHostBanner" class="desktop-host-banner hidden">
+        <div class="dh-text">
+          <strong>🖥️ You're on your Host PC!</strong><br />
+          Opening <em>Connect Screen</em> here would mirror this laptop into itself. Open the PC Host Dashboard instead for stats, 2FA, devices &amp; logs.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn sm" href="http://127.0.0.1:8765/pc">Open PC Dashboard</a>
+          <button id="btnDismissDesktopBanner" class="btn secondary sm">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="hub-grid">
+      <div class="hub-left-col">
+      <div class="device-card" id="noPcCard" style="display:none;text-align:center;padding:34px 22px">
+        <div style="font-size:36px;margin-bottom:10px">🖥️</div>
+        <h3 style="margin:0 0 8px;font-size:18px">No PC detected on this account yet</h3>
+        <div class="muted" id="noPcHint">Sign in with the same email on your PC Dashboard (<code>/pc</code>) to link your computer automatically.</div>
+        <button id="btnRetryDetect" class="btn sm" style="margin-top:16px">↻ Refresh Detection</button>
+      </div>
+
+      <div class="device-card" id="detectedPcCard">
+        <div class="device-top">
+          <div class="device-id-row">
+            <div class="pc-avatar">💻</div>
+            <div>
+              <div class="device-name"><span class="dot"></span><span id="hubDeviceName">Windows PC</span></div>
+              <div class="muted" id="hubDeviceMeta" style="font-size:12.5px">Windows 11 · Online</div>
+            </div>
+          </div>
+          <span class="pill ok" id="hubCtrlBadge">Control ON</span>
+        </div>
+
+        <div class="connect-bar">
+          <button id="btnConnectScreen" class="btn hero">▶ Connect Screen</button>
+          <select id="hubQuality" class="input" aria-label="Stream quality">
+            <option value="low">Ultra Smooth · 540p</option>
+            <option value="balanced" selected>Balanced · 720p</option>
+            <option value="sharp">Sharp · 900p</option>
+            <option value="ultra">Pro Smooth · 60fps</option>
+          </select>
+        </div>
+
+        <div class="sub-actions-row">
+          <button id="btnScreenshot" class="btn secondary sm">📸 Screenshot</button>
+          <button id="btnToggleCtrl" class="btn secondary sm">⏯ Pause Control</button>
+          <button id="btnPrivacy" class="btn secondary sm">🛡️ Privacy: OFF</button>
+          <button id="btnMonOff" class="btn secondary sm">🌑 Screen Off</button>
+        </div>
+
+        <div id="hubPcStats" class="hub-stats-bar">Loading PC status...</div>
+
+        <div class="power-strip">
+          <span class="lbl">PC Power</span>
+          <div class="power-btns">
+            <button id="btnRestartPc" class="btn danger sm">↻ Restart PC</button>
+            <button id="btnLockPc" class="btn danger sm">🔒 Lock PC</button>
+          </div>
+        </div>
+      </div>
+      </div> <!-- /hub-left-col -->
+
+      <div class="hub-right-col">
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-head">
+          <h3>⚡ Quick Launch &amp; Media Remote</h3>
+          <span class="card-sub">One-tap PC actions</span>
+        </div>
+        <div class="section-label">Apps</div>
+        <div class="actions-grid" style="margin-top:0">
+          <button class="tile-btn" onclick="mcSys('open_explorer')"><span class="ti">📁</span>Files</button>
+          <button class="tile-btn" onclick="mcSys('open_chrome')"><span class="ti">🌐</span>Browser</button>
+          <button class="tile-btn" onclick="mcSys('open_youtube')"><span class="ti">▶️</span>YouTube</button>
+          <button class="tile-btn" onclick="mcSys('open_notepad')"><span class="ti">📝</span>Notepad</button>
+          <button class="tile-btn" onclick="mcSys('open_calc')"><span class="ti">🧮</span>Calculator</button>
+          <button class="tile-btn" onclick="mcSys('open_taskmgr')"><span class="ti">📊</span>Task Mgr</button>
+        </div>
+        <div class="section-label">Media &amp; Volume</div>
+        <div class="media-bar">
+          <button class="btn secondary sm" onclick="mcSys('media_prev')">⏮ Prev</button>
+          <button class="btn secondary sm" onclick="mcSys('media_play')">⏯ Play</button>
+          <button class="btn secondary sm" onclick="mcSys('media_next')">⏭ Next</button>
+          <button class="btn secondary sm" onclick="mcSys('vol_down')">🔉 Vol −</button>
+          <button class="btn secondary sm" onclick="mcSys('vol_mute')">🔇 Mute</button>
+          <button class="btn secondary sm" onclick="mcSys('vol_up')">🔊 Vol +</button>
+        </div>
+      </div>
+
+      <div class="panel-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>📂 File Transfer</h3>
+            <span class="card-sub">Downloads\MyConnect</span>
+          </div>
+          <div class="dropzone" id="dropzone">
+            <div style="font-size:24px;margin-bottom:6px">⬆️</div>
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:3px">Tap or drop file to send to PC</div>
+            <div class="muted" style="font-size:11px">Max 500 MB · SHA-256 verified</div>
+            <input id="fileInput" type="file" class="hidden" />
+          </div>
+          <div id="uploadProgRow" class="hidden" style="display:flex;align-items:center;gap:8px;margin:8px 0">
+            <div id="uploadProgWrap" class="progress-wrap" style="margin:0;flex:1"><div id="uploadProgBar" class="progress-bar"></div></div>
+            <button id="btnCancelUpload" class="btn danger sm" style="padding:5px 10px;font-size:11px">Cancel</button>
+          </div>
+          <div id="uploadStatus" class="muted" style="margin-bottom:8px;font-size:12px"></div>
+          <div id="filesList" class="muted">No files yet.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>📋 Shared Clipboard</h3>
+            <span class="card-sub">Two-way sync</span>
+          </div>
+          <textarea id="clipText" class="input" rows="5" placeholder="Paste or type text to send to your PC clipboard..."></textarea>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button id="btnPushClip" class="btn ok sm" style="flex:1;padding:11px 12px">Send to PC</button>
+            <button id="btnPullClip" class="btn secondary sm" style="flex:1;padding:11px 12px">Pull from PC</button>
+          </div>
+          <div id="clipStatus" class="muted" style="margin-top:9px;font-size:12px"></div>
+        </div>
+      </div>
+      </div> <!-- /hub-right-col -->
+      </div> <!-- /hub-grid -->
+    </div>
+  </section>
+
+  <!-- VIEW 3: FULLSCREEN REMOTE PC VIEWER -->
+  <section id="viewerView" class="hidden">
+    <video id="pcVideo" autoplay playsinline muted></video>
+    <audio id="pcAudio" autoplay playsinline></audio>
+    <input id="smartKeyInput" class="smart-key-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" inputmode="text" />
+    <div id="kbdStatus" class="kbd-status hidden">⌨ Keyboard Active — type to search</div>
+    <button id="typePill" class="type-pill hidden">⌨ Tap to type on PC</button>
+    <div id="viewerToast" class="toast-pill hidden"></div>
+    <div id="viewerUpload" class="viewer-upload hidden">
+      <div id="vuLabel" class="vu-lbl">Uploading...</div>
+      <div class="progress-wrap" style="margin:0"><div id="vuBar" class="progress-bar"></div></div>
+    </div>
+
+    <!-- Floating Draggable & Resizable Compact Mini-Keyboard -->
+    <div id="miniKbd" class="mini-kbd hidden">
+      <div id="mkBar" class="mk-bar">
+        <div class="mk-grip">⋮⋮ Move Keyboard</div>
+        <div class="mk-tools">
+          <button id="mkSmaller" class="mk-tbtn" title="Smaller">−</button>
+          <button id="mkLarger" class="mk-tbtn" title="Larger">+</button>
+          <button id="mkSys" class="mk-tbtn" title="Phone Keyboard">Phone</button>
+          <button id="mkClose" class="mk-tbtn" title="Close">✕</button>
+        </div>
+      </div>
+      <div id="mkRows" class="mk-rows"></div>
+      <div id="mkResize" class="mk-resize" title="Drag to resize">◢</div>
+    </div>
+    <div id="hudBadge" class="hud">Connecting WebRTC...</div>
+    <button id="pausedBanner" class="hidden" style="position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:42;background:rgba(245,158,11,.92);color:#0f172a;border:0;border-radius:999px;padding:7px 14px;font-weight:800;font-size:12px;cursor:pointer">
+      Touch PAUSED on PC — Tap to Resume
+    </button>
+    <button id="privacyBanner" class="hidden" style="position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:42;background:rgba(37,99,235,.92);color:#fff;border:1px solid rgba(147,197,253,.7);border-radius:999px;padding:6px 14px;font-weight:800;font-size:11.5px;cursor:pointer">
+      🛡️ Laptop Screen BLACK (Privacy ON) — Tap to Show
+    </button>
+    <div id="tapDot" class="tap-dot hidden"></div>
+
+    <!-- Crisp translucent arrow cursor -->
+    <svg id="arrowCursor" class="arrow-cursor hidden" viewBox="0 0 26 28">
+      <path d="M2 2 L2 23 L8 17 L13 25 L16.5 23 L11.5 15 L19 14.5 Z"
+            fill="rgba(255,255,255,.92)" stroke="rgba(15,23,42,.92)" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Realistic Ergonomic Translucent Virtual Mouse with Linked Arrow -->
+    <div id="vmTether" class="vm-tether hidden"></div>
+    <div id="vMouse" class="vmouse hidden">
+      <div class="vm-nose-tip"></div>
+      <div class="vm-top">
+        <div id="vmLeft" class="vm-btn left">L</div>
+        <div id="vmWheel" class="vm-wheel" title="Scroll">⇅</div>
+        <div id="vmRight" class="vm-btn right">R</div>
+      </div>
+      <div id="vmPad" class="vm-pad">
+        <div class="vm-logo"></div>
+        <div id="vmHint">Move</div>
+        <div id="vmLockBadge" class="vm-lock-badge hidden">DRAG LOCK</div>
+        <div class="vm-mini-bar">
+          <div id="vmSizeBtn" class="vm-mini-btn" title="Size">S</div>
+          <div id="vmDistBtn" class="vm-mini-btn" title="Arrow distance">↕</div>
+          <div id="vmAlphaBtn" class="vm-mini-btn" title="Transparency">◐</div>
+          <div id="vmLinkBtn" class="vm-mini-btn on" title="Linked / Trackpad">⛓</div>
+          <div id="vmClose" class="vm-mini-btn" title="Close">×</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right-side floating 3-line Settings button (≡) -->
+    <div id="menuBtn" class="hamburger" title="Settings">≡</div>
+
+    <!-- Bottom-right floating Mouse & Keyboard quick buttons -->
+    <div id="quickFabDock" class="quick-fab-dock">
+      <button id="mouseBtn" class="fab-circle" title="Virtual Mouse" aria-label="Virtual Mouse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="3" width="12" height="18" rx="6"></rect>
+          <line x1="12" y1="7" x2="12" y2="11"></line>
+        </svg>
+      </button>
+      <button id="kbdBtn" class="fab-circle" title="Keyboard" aria-label="Keyboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"></rect>
+          <path d="M6.5 9.5h1M10 9.5h1M13.5 9.5h1M17 9.5h1M6.5 13h1M10 13h4M16.5 13h1"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div id="scrim" class="scrim hidden"></div>
+
+    <!-- Quality Sub-Sheet -->
+    <div id="qualitySheet" class="sub-sheet hidden">
+      <div class="menu-head"><span>Stream Quality</span><span class="sub-close" style="cursor:pointer;font-size:18px;padding:0 6px">✕</span></div>
+      <div class="q-row">
+        <button id="qLow" data-q="low">540p</button>
+        <button id="qBal" data-q="balanced" class="active">720p</button>
+        <button id="qSharp" data-q="sharp">900p</button>
+        <button id="qUltra" data-q="ultra">60fps</button>
+      </div>
+      <div id="monitorRow" class="q-row hidden"></div>
+      <div class="menu-grid">
+        <button id="mAutoQ" class="menu-item">Auto-Quality: ON</button>
+        <button id="mResetZoom" class="menu-item">Reset Zoom (1.0×)</button>
+      </div>
+    </div>
+
+    <!-- Media & Audio Sub-Sheet -->
+    <div id="mediaSheet" class="sub-sheet hidden">
+      <div class="menu-head"><span>Audio &amp; Media</span><span class="sub-close" style="cursor:pointer;font-size:18px;padding:0 6px">✕</span></div>
+      <div class="menu-grid" style="margin-bottom:7px">
+        <button id="mAudio" class="menu-item">PC Audio: ON</button>
+        <button id="mMediaRow" class="menu-item">⏯ Play / Pause</button>
+      </div>
+      <div class="q-row" style="margin-bottom:7px">
+        <button id="mVolDown">🔉 Vol -</button>
+        <button id="mVolMute">🔇 Mute</button>
+        <button id="mVolUp">🔊 Vol +</button>
+      </div>
+      <button id="mShot" class="menu-item">📸 Save PC Screenshot</button>
+    </div>
+
+    <!-- Gestures Guide Sub-Sheet -->
+    <div id="gestureSheet" class="sub-sheet hidden">
+      <div class="menu-head"><span>O+ Touch Gestures</span><span class="sub-close" style="cursor:pointer;font-size:18px;padding:0 6px">✕</span></div>
+      <div class="gesture-row"><strong>1-Finger Tap / Double</strong><span>Left / Double Click</span></div>
+      <div class="gesture-row"><strong>1-Finger Hold</strong><span>Right Click</span></div>
+      <div class="gesture-row"><strong>Double-Tap &amp; Drag</strong><span>Select Text / Drag (Trackpad)</span></div>
+      <div class="gesture-row"><strong>2-Finger Tap</strong><span>Double Click at Arrow</span></div>
+      <div class="gesture-row"><strong>2-Finger Slide</strong><span>Scroll Page (↑↓←→)</span></div>
+      <div class="gesture-row"><strong>2-Finger Pinch</strong><span>Zoom In / Out (1–4×)</span></div>
+      <div class="gesture-row"><strong>3-Finger Swipe Up</strong><span>Task View (Win+Tab)</span></div>
+      <div class="gesture-row"><strong>3-Finger Swipe Down</strong><span>Show Desktop (Win+D)</span></div>
+      <div class="gesture-row"><strong>3-Finger Swipe L/R</strong><span>Switch App (Alt+Tab)</span></div>
+      <div class="gesture-row"><strong>3-Finger Tap</strong><span>Open Circular Menu</span></div>
+    </div>
+
+    <!-- Exact O+ Connect Settings Screen (ONLY the requested settings) -->
+    <div id="menuBox" class="oplus-settings hidden">
+      <div class="os-topbar">
+        <button id="osBackBtn" class="os-back" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+        <button id="mDisconnect" class="os-disconnect">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            <line x1="4" y1="4" x2="20" y2="20" stroke="#ef4444" stroke-width="2.1"></line>
+          </svg>
+          <span>Disconnect</span>
+        </button>
+      </div>
+
+      <div class="os-scroll">
+        <div class="os-section-title">Quick actions</div>
+        <div class="os-card">
+          <div class="os-grid">
+            <button id="mSendFile" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+              <span class="os-label">Send to PC</span>
+            </button>
+
+            <button id="osTaskMgr" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="5" width="16" height="11" rx="2"></rect>
+                  <line x1="2" y1="19" x2="22" y2="19"></line>
+                  <path d="M8.5 13a3.5 3.5 0 0 1 7 0"></path>
+                  <line x1="12" y1="13" x2="14" y2="10.5"></line>
+                </svg>
+              </span>
+              <span class="os-label">Task Manager</span>
+            </button>
+
+            <button id="osSwitchDisplay" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="4" width="12" height="10" rx="2"></rect>
+                  <path d="M4 10v8a2 2 0 0 0 2 2h9"></path>
+                  <polyline points="11 10 8 13 11 13"></polyline>
+                  <line x1="8" y1="13" x2="13" y2="8"></line>
+                </svg>
+              </span>
+              <span class="os-label">Switch display</span>
+            </button>
+
+            <button id="osSwitchWindow" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="8" width="11" height="11" rx="2"></rect>
+                  <path d="M9 8V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2"></path>
+                </svg>
+              </span>
+              <span class="os-label">Switch window</span>
+            </button>
+
+            <button id="mLockWin" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  <circle cx="12" cy="15.5" r="1"></circle>
+                </svg>
+              </span>
+              <span class="os-label">Lock screen</span>
+            </button>
+
+            <button id="osRestart" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="3" x2="12" y2="10"></line>
+                  <path d="M16.24 6.76a7 7 0 1 1-9.9 9.9"></path>
+                  <path d="M5.5 11.5h.01M6.3 8.6h.01M8.2 6.5h.01" stroke-width="2.4"></path>
+                </svg>
+              </span>
+              <span class="os-label">Restart</span>
+            </button>
+
+            <button id="osPowerOff" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="3" x2="12" y2="11"></line>
+                  <path d="M7.5 6.8a7 7 0 1 0 9 0"></path>
+                </svg>
+              </span>
+              <span class="os-label">Power off</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="os-section-title">Remote control settings</div>
+        <div class="os-card">
+          <div class="os-grid">
+            <button id="mPrivacy" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3l7 3v5c0 4.8-3 8.4-7 10-4-1.6-7-5.2-7-10V6l7-3z"></path>
+                  <circle cx="12" cy="10" r="2.2"></circle>
+                  <path d="M8.5 16c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4"></path>
+                </svg>
+              </span>
+              <span class="os-label">Private mode</span>
+            </button>
+
+            <button id="osUnlockPc" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="5" y="11" width="14" height="9" rx="2"></rect>
+                  <path d="M8 11V7a4 4 0 0 1 7.6-1.7"></path>
+                  <circle cx="12" cy="15.5" r="1"></circle>
+                </svg>
+              </span>
+              <span class="os-label">Unlock PC</span>
+            </button>
+
+            <button id="osOrientation" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 12a8 8 0 1 1-2.34-5.66"></path>
+                  <polyline points="20 4 20 8.5 15.5 8.5"></polyline>
+                  <rect x="9.5" y="11.5" width="5" height="4" rx="1"></rect>
+                  <path d="M10.7 11.5v-1a1.3 1.3 0 0 1 2.6 0v1"></path>
+                </svg>
+              </span>
+              <span class="os-label">Orientation</span>
+            </button>
+
+            <button id="mAudio" class="os-tile active">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+                  <line x1="8" y1="20" x2="16" y2="20"></line>
+                  <line x1="12" y1="17" x2="12" y2="20"></line>
+                  <line x1="9" y1="12" x2="9" y2="9"></line>
+                  <line x1="12" y1="13" x2="12" y2="8"></line>
+                  <line x1="15" y1="12" x2="15" y2="9"></line>
+                </svg>
+              </span>
+              <span class="os-label">PC audio</span>
+            </button>
+
+            <button id="osHd" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6" width="18" height="12" rx="2.5"></rect>
+                  <path d="M7.5 9.5v5M10.8 9.5v5M7.5 12h3.3"></path>
+                  <path d="M13.5 9.5v5h1.8a2.5 2.5 0 0 0 0-5h-1.8z"></path>
+                </svg>
+              </span>
+              <span class="os-label">HD</span>
+            </button>
+
+            <button id="osKeySound" class="os-tile">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6" width="13" height="11" rx="2"></rect>
+                  <path d="M6 9.5h1M9 9.5h1M12 9.5h1M6 12.5h1M9 12.5h4"></path>
+                  <path d="M18.5 9.5l-2 2v1l2 2v-5z"></path>
+                  <path d="M20.8 9.5a4 4 0 0 1 0 5"></path>
+                </svg>
+              </span>
+              <span class="os-label">Key sound</span>
+            </button>
+
+            <button id="mTrackpad" class="os-tile active">
+              <span class="os-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 11V5.5a1.5 1.5 0 0 1 3 0V11"></path>
+                  <path d="M15 10.5a1.5 1.5 0 0 1 3 0V14"></path>
+                  <path d="M18 11.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2.5a6 6 0 0 1-4.8-2.4l-2.6-3.5a1.5 1.5 0 0 1 2.2-2L9.5 14"></path>
+                  <path d="M10.5 7.5a3.5 3.5 0 0 1 6 0"></path>
+                </svg>
+              </span>
+              <span class="os-label">Touch</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shortcuts grid popup -->
+    <div id="shortcutsBox" class="shortcuts-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Keyboard Shortcuts</strong>
+        <span id="scClose" style="cursor:pointer;font-size:18px;padding:0 6px">✕</span>
+      </div>
+      <div id="shortcutsGrid" class="shortcuts-grid"></div>
+    </div>
+
+    <!-- Quick Keyboard / Clipboard modal inside viewer -->
+    <div id="quickModal" class="modal-box hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <strong id="qmTitle">Type Text</strong>
+        <span id="qmClose" style="cursor:pointer;font-size:18px;padding:0 6px">✕</span>
+      </div>
+      <textarea id="qmInput" class="input" rows="3" placeholder="Type text to send to PC..."></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button id="qmSend" class="btn full" style="margin:0">Send</button>
+        <button id="qmPull" class="btn secondary hidden">Pull PC</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/web/app.js?v=20261228v4"></script>
+</body>
+</html>

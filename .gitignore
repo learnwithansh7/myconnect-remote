@@ -1,0 +1,34 @@
+# Private user data, accounts, sessions, logs, and unlock secrets
+host-go/data/
+*.log
+unlock_secret.txt
+accounts.json
+sessions.json
+devices.json
+lockouts.json
+host_owner.txt
+device_id.txt
+files_dir.txt
+
+# Compiled binaries and mobile packages
+*.exe
+*.apk
+*.aab
+*.jks
+*.keystore
+*.key
+*.pem
+
+# Android local / build outputs
+android/local.properties
+android/.gradle/
+android/**/build/
+android-app/local.properties
+android-app/.gradle/
+android-app/**/build/
+
+# Legacy / editor / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

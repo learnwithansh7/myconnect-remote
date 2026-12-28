@@ -1,0 +1,36 @@
+{
+  "name": "MyConnect — Remote Desktop & Share",
+  "short_name": "MyConnect",
+  "description": "Access your PC screen, files, and clipboard from any browser anywhere.",
+  "start_url": "/app",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#04060b",
+  "theme_color": "#04060b",
+  "icons": [
+    { "src": "/web/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Connect Screen",
+      "short_name": "Screen",
+      "description": "Jump straight into live PC screen control",
+      "url": "/app?autoconnect=1",
+      "icons": [{ "src": "/web/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Privacy Screen",
+      "short_name": "Privacy",
+      "description": "Toggle black privacy mode on laptop",
+      "url": "/app?action=privacy",
+      "icons": [{ "src": "/web/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Shared Clipboard",
+      "short_name": "Clipboard",
+      "description": "Open two-way PC/Phone clipboard",
+      "url": "/app?action=clip",
+      "icons": [{ "src": "/web/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}
